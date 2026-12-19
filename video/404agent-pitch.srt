@@ -1,0 +1,23 @@
+1
+00:00:00,000 --> 00:00:12,567
+AI agents leak everything. Every API payment and vendor payout is a public graph of who your agent pays, how much, and how often. 404Agent fixes that on BNB Chain.
+
+2
+00:00:12,567 --> 00:00:25,767
+Before any money moves, a policy engine checks chain, token, per-transaction cap, daily cap, and allowlist. Small payments auto-approve. Anything above twenty five dollars needs a human tap.
+
+3
+00:00:25,767 --> 00:00:39,233
+Approved intents execute through Hinkal. The SDK depositAndWithdraw flow, or the Hinkal MCP server for agents, routes the payment through shielded balances. No on-chain link between agent and recipient.
+
+4
+00:00:39,233 --> 00:00:52,700
+The Hinkal MCP wallet is custodial and starts empty. That is exactly why caps exist: fund only the daily limit. Viewing keys give auditors read-only access with zero spend power.
+
+5
+00:00:52,700 --> 00:01:09,300
+This demo is a dry run. Type an instruction, get a policy verdict, the exact Hinkal MCP call, the exact SDK plan, and a SHA-256 receipt commitment. Nine of nine tests pass. No funds move.
+
+6
+00:01:09,300 --> 00:01:23,500
+Private agent payments with guardrails, built on Hinkal MCP and SDK for BNB Chain. Roadmap: approval queue, x402 private API payments, scheduled agent budgets. Thank you for watching.

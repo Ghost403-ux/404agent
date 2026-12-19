@@ -1,0 +1,34 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>404Agent — Private Payments for AI Agents on BNB Chain</title>
+<style>body{font-family:system-ui;background:#0b0f14;color:#e8eef4;margin:0;padding:24px;max-width:900px;margin:auto}
+h1{font-size:42px}h1 span{color:#f0b90b}.card{background:#131a22;border:1px solid #243140;border-radius:16px;padding:20px;margin:16px 0}
+input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #33475c;background:#0b0f14;color:#fff;margin:6px 0;box-sizing:border-box}
+button{background:#f0b90b;border:0;padding:14px 22px;border-radius:12px;font-weight:800;cursor:pointer;width:100%}
+pre{white-space:pre-wrap;word-break:break-all;background:#0b0f14;padding:14px;border-radius:12px;color:#7CFC9A}
+.badge{display:inline-block;background:#1d2a38;padding:4px 10px;border-radius:99px;margin:2px}</style></head><body>
+<h1>404<span>Agent</span></h1>
+<p><b>Private payments for AI agents on BNB Chain — with a policy guardrail.</b></p>
+<p>Agents leak everything: every API payment, vendor payout and x402 call is a public graph of who your agent pays, how much, and how often. 404Agent puts a policy engine in front of <b>Hinkal</b> private transactions on BSC (chain 56): the agent proposes, policy decides, Hinkal executes privately. No public link between agent wallet and recipient.</p>
+<span class="badge">Hinkal MCP + SDK</span><span class="badge">BSC 56</span><span class="badge">Per-tx + daily caps</span><span class="badge">Allowlist</span><span class="badge">Human approval &gt; $25</span>
+<div class="card"><h2>1 · Agent instruction</h2>
+<input id="txt" value="pay 12.5 USDT to 0x1111111111111111111111111111111111111111 privately">
+<label>Spent today (USD)</label><input id="spent" type="number" value="0">
+<button id="go">Evaluate policy → build Hinkal call</button></div>
+<div class="card"><h2>2 · Policy verdict + exact Hinkal calls (dry-run, no funds move)</h2><pre id="out">Press evaluate…</pre></div>
+<div class="card"><h2>How it executes</h2>
+<p>Approved intents execute two ways, same private balance: <b>Hinkal MCP</b> (<code>npm i -g @hinkal/mcp</code>, custodial agent wallet created server-side, starts empty — fund only the daily cap) or the <b>@hinkal/common SDK</b> (<code>prepareEthersHinkal(signer)</code> → <code>depositAndWithdraw(56, token, [amount], [recipient])</code>). Relayer fee = flat + amount × bps/10000, charged on top. Viewing/nullifying keys give read-only audit access without spend power.</p>
+<p><b>Honest limits:</b> deposit leg into Hinkal is public; privacy covers sender↔recipient link, amount and history inside the shielded balance. MCP wallet is custodial — that is exactly why caps + allowlist + approval exist. This demo is dry-run only; no wallet is connected and nothing is broadcast.</p></div>
+<script type="module">
+import {parseIntent,evaluatePolicy,buildSdkPlan,buildMcpCall,receiptCommitment} from './lib.mjs';
+document.getElementById('go').onclick=async()=>{
+  const out=document.getElementById('out');
+  try{
+    const intent=parseIntent(document.getElementById('txt').value);
+    const spent=Number(document.getElementById('spent').value||0);
+    const v=evaluatePolicy(intent,undefined,spent);
+    const receipt=await receiptCommitment(intent,v.verdict);
+    out.textContent=JSON.stringify({intent,verdict:v,receiptCommitment:receipt,
+      mcpCall:buildMcpCall(intent),sdkPlan:buildSdkPlan(intent)},null,2);
+  }catch(e){out.textContent='⚠ '+e.message;}
+};
+</script></body></html>
